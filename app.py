@@ -10,6 +10,20 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stMetricValue"] {
+        font-size: 1.8rem;
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 1rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 
 GROUPS = {
     "OCl": {
@@ -417,10 +431,14 @@ with main_page:
             )
 
         with col2:
-            st.metric(
-                "Largest Chemical Species",
-                largest_species
-            )
+            if chemical_species:
+                st.metric(
+                    "Largest Chemical Species",
+                    largest_species
+                )
+            else:
+                st.markdown("**Largest Chemical Species**")
+                st.caption("No acid-base species selected")
 
         result_table = pd.DataFrame({
             "Species": list(result["species"].keys()),
