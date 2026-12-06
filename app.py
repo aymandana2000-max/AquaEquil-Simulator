@@ -1,3 +1,4 @@
+
 import io
 import numpy as np
 import pandas as pd
@@ -597,7 +598,7 @@ with validation_page:
     validation_naoh = st.number_input(
         "NaOH concentration (M)",
         min_value=0.0,
-        value=None,
+        value=0.001,
         step=0.1,
         format="%.5f",
         key="validation_naoh"
@@ -606,7 +607,7 @@ with validation_page:
     validation_naocl = st.number_input(
         "NaOCl concentration (M)",
         min_value=0.0,
-        value=None,
+        value=0.001,
         step=0.1,
         format="%.5f",
         key="validation_naocl"
@@ -616,7 +617,7 @@ with validation_page:
         "HOCl pKa",
         min_value=-20.0,
         max_value=20.0,
-        value=None,
+        value=7.53,
         step=0.1,
         format="%.2f",
         key="validation_pka"
@@ -625,7 +626,7 @@ with validation_page:
     validation_kw = st.number_input(
         "Kw",
         min_value=0.0,
-        value=None,
+        value=1e-14,
         step=0.1,
         format="%.5f",
         key="validation_kw"
