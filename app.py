@@ -1,4 +1,3 @@
-
 import io
 import numpy as np
 import pandas as pd
@@ -39,31 +38,32 @@ GROUPS = {
 # Strong bases contribute only their metal cation.
 # OH⁻ is calculated by the equilibrium solver.
 REAGENTS = {
-    "NaOH": {"positive": 1, "negative": 0, "groups": [], "cation": "Na⁺"},
-    "KOH": {"positive": 1, "negative": 0, "groups": [], "cation": "K⁺"},
-    "LiOH": {"positive": 1, "negative": 0, "groups": [], "cation": "Li⁺"},
-    "Ca(OH)₂": {"positive": 2, "negative": 0, "groups": [], "cation": "Ca²⁺"},
+    "NaOH": {"type": "base", "positive": 1, "negative": 0, "groups": [], "cation": "Na⁺"},
+    "KOH": {"type": "base", "positive": 1, "negative": 0, "groups": [], "cation": "K⁺"},
+    "LiOH": {"type": "base", "positive": 1, "negative": 0, "groups": [], "cation": "Li⁺"},
+    "Ca(OH)₂": {"type": "base", "positive": 2, "negative": 0, "groups": [], "cation": "Ca²⁺"},
 
-    "HCl": {"positive": 0, "negative": 1, "groups": [], "anion": "Cl⁻"},
-    "HNO₃": {"positive": 0, "negative": 1, "groups": [], "anion": "NO₃⁻"},
+    "HCl": {"type": "acid", "positive": 0, "negative": 1, "groups": [], "anion": "Cl⁻"},
+    "HNO₃": {"type": "acid", "positive": 0, "negative": 1, "groups": [], "anion": "NO₃⁻"},
 
     "H₂SO₄": {
+        "type": "acid",
         "positive": 0,
         "negative": 0,
         "groups": ["SO₄"]
     },
 
-    "NaOCl": {"positive": 1, "negative": 0, "groups": ["OCl"], "cation": "Na⁺"},
-    "KOCl": {"positive": 1, "negative": 0, "groups": ["OCl"], "cation": "K⁺"},
+    "NaOCl": {"type": "base", "positive": 1, "negative": 0, "groups": ["OCl"], "cation": "Na⁺"},
+    "KOCl": {"type": "base", "positive": 1, "negative": 0, "groups": ["OCl"], "cation": "K⁺"},
 
-    "Na₂CO₃": {"positive": 2, "negative": 0, "groups": ["CO₃"], "cation": "Na⁺"},
-    "K₂CO₃": {"positive": 2, "negative": 0, "groups": ["CO₃"], "cation": "K⁺"},
-    "NaHCO₃": {"positive": 1, "negative": 0, "groups": ["CO₃"], "cation": "Na⁺"},
+    "Na₂CO₃": {"type": "base", "positive": 2, "negative": 0, "groups": ["CO₃"], "cation": "Na⁺"},
+    "K₂CO₃": {"type": "base", "positive": 2, "negative": 0, "groups": ["CO₃"], "cation": "K⁺"},
+    "NaHCO₃": {"type": "base", "positive": 1, "negative": 0, "groups": ["CO₃"], "cation": "Na⁺"},
 
-    "Na₂SO₄": {"positive": 2, "negative": 0, "groups": ["SO₄"], "cation": "Na⁺"},
-    "K₂SO₄": {"positive": 2, "negative": 0, "groups": ["SO₄"], "cation": "K⁺"},
+    "Na₂SO₄": {"type": "base", "positive": 2, "negative": 0, "groups": ["SO₄"], "cation": "Na⁺"},
+    "K₂SO₄": {"type": "base", "positive": 2, "negative": 0, "groups": ["SO₄"], "cation": "K⁺"},
 
-    "Na₃PO₄": {"positive": 3, "negative": 0, "groups": ["PO₄"], "cation": "Na⁺"}
+    "Na₃PO₄": {"type": "base", "positive": 3, "negative": 0, "groups": ["PO₄"], "cation": "Na⁺"}
 }
 
 
@@ -287,6 +287,36 @@ amounts_ready = (
     )
 )
 
+if amounts_ready:
+    selected_types = {
+        REAGENTS[reagent]["type"]
+        for reagent in selected_reagents
+    }
+
+    high_concentration_reagents = [
+        reagent
+        for reagent, amount in reagent_amounts.items()
+        if amount > 0.1
+    ]
+
+    if len(selected_reagents) >= 2 and selected_types == {"base"}:
+        st.sidebar.warning(
+            "Bases only selected. Choose an acid and a base "
+            "for a neutralization titration."
+        )
+
+    if len(selected_reagents) >= 2 and selected_types == {"acid"}:
+        st.sidebar.warning(
+            "Acids only selected. Choose an acid and a base "
+            "for a neutralization titration."
+        )
+
+    if high_concentration_reagents:
+        st.sidebar.warning(
+            "Concentrations above 0.1 M may fall outside the "
+            "range where ideal-solution calculations are reliable."
+        )
+
 
 group_totals = {}
 
@@ -363,7 +393,10 @@ with main_page:
         chemical_species = {
             name: value
             for name, value in result["species"].items()
-            if name not in ["H⁺", "OH⁻"]
+            if name not in [
+                "H⁺", "OH⁻", "Na⁺", "K⁺", "Li⁺", "Ca²⁺",
+                "Cl⁻", "NO₃⁻"
+            ]
         }
 
         largest_species = (
